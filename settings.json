@@ -1,0 +1,15 @@
+{
+    "general": {
+        "salome_path": "/home/matvey/SALOME",
+        "dir": "/home/matvey/repos/QtCFDProj"
+    },
+    "params": {
+        "D": "300.0",
+        "M": "150.0",
+        "d": "100.0",
+        "L": "350.0",
+        "l": "100.0",
+        "W": "20.0",
+        "A": "30.0"
+    }
+}
