@@ -11,4 +11,11 @@ sed -i '33 s/patch/wall/'  constant/polyMesh/boundary
 # foamRun
 # rhoPimpleFoam
 # pimpleFoam
-simpleFoam
+# simpleFoam
+
+# foamRun -solver incompressibleFluid
+
+# the best
+# icoFoam
+pimpleFoam
+# simpleFoam

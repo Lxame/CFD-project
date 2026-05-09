@@ -73,6 +73,12 @@ solvers
         relTol           0.01;
     }
 
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
     U
     {
         solver          smoothSolver;
@@ -81,49 +87,45 @@ solvers
         relTol          0.1;
     }
 
-    k
+    UFinal
     {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-8;
-        relTol          0.1;
-    }
-
-    omega
-    {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-8;
-        relTol          0.1;
+        $U;
+        relTol          0;
     }
 }
 
-SIMPLE
+// SIMPLE
+// {
+//     nNonOrthogonalCorrectors    1;
+
+//     residualControl
+//     {
+//         p               1e-5;
+//         U               1e-6;
+//         k               1e-6;
+//         omega           1e-6;
+//     }
+// }
+
+PIMPLE
 {
-    nNonOrthogonalCorrectors    1;
-
-    residualControl
-    {
-        p               1e-5;
-        U               1e-6;
-        k               1e-6;
-        omega           1e-6;
-    }
+    nNonOrthogonalCorrectors 	1;
+    nCorrectors         	2;
 }
 
-relaxationFactors
-{
-    fields
-    {
-        p               0.3;
-    }
+// relaxationFactors
+// {
+//     fields
+//     {
+//         p               0.3;
+//     }
 
-    equations
-    {
-        U               0.7;
-        k               0.7;
-        omega           0.7;
-    }
-}
+//     equations
+//     {
+//         U               0.7;
+//         k               0.7;
+//         omega           0.7;
+//     }
+// }
 
 // ************************************************************************* //

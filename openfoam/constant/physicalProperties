@@ -14,10 +14,10 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// viscosityModel  Newtonian;
-// nu              [0 2 -1 0 0 0 0] 1.006e-06;
+viscosityModel  Newtonian;
+nu              [0 2 -1 0 0 0 0] 1.006e-06;
 
-transportModel  Newtonian;
-nu              1e-06;
+// transportModel  Newtonian;
+// nu              1e-06;
 
 // ************************************************************************* //

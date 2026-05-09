@@ -18,25 +18,23 @@ FoamFile
 
 ddtSchemes
 {
-    // default         Euler;
-    default         steadyState;
+    default         Euler;
+    // default         steadyState;
 }
 
 gradSchemes
 {
-    // default         Gauss linear;
-    default         cellLimited Gauss linear 1;
+    default         Gauss linear;
+    limited         cellLimited Gauss linear 1;
 }
 
 divSchemes
 {
     default         none;
 
-    // pimpleFoam
-    div(phi,U)                      bounded Gauss upwind;
-    div(phi,k)                      bounded Gauss upwind;
-    div(phi,omega)                  bounded Gauss upwind;
+    div(phi,U)                      Gauss linearUpwind limited; //bounded Gauss upwind;
     div((nuEff*dev2(T(grad(U)))))   Gauss linear;
+
 
     // rho
     // div(phi,U)          Gauss upwind;
@@ -83,9 +81,9 @@ snGradSchemes
     default         corrected;
 }
 
-wallDist
-{
-    method meshWave;
-}
+// wallDist
+// {
+//     method meshWave;
+// }
 
 // ************************************************************************* //

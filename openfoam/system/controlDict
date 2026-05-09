@@ -15,8 +15,8 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // solver          shockFluid;
-// solver          incompressibleFluid;
-solver          simpleFoam;
+solver          incompressibleFluid;
+// solver          simpleFoam;
 
 startFrom       latestTime;
 
@@ -24,9 +24,9 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         0.5;
+endTime         0.1;
 
-deltaT          1e-4;
+deltaT          1e-6;
 
 writeControl    adjustableRunTime;
 
@@ -48,8 +48,8 @@ runTimeModifiable true;
 
 adjustTimeStep  no;
 
-maxCo           0.1;
+// maxCo           0.1;
 
-maxDeltaT       1;
+// maxDeltaT       1;
 
 // ************************************************************************* //
