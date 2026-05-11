@@ -22,7 +22,7 @@ boundaryField
     inlet
     {
         type            fixedValue;
-        value           uniform (0.004 0 0);
+        value           uniform (10 0 0);
     }
 
     outlet
@@ -46,13 +46,13 @@ boundaryField
     }
 }
 
-sources
-{
-    volumeSource
-    {
-        type            uniformFixedValue;
-        uniformValue    (0 0 0);
-    }
-}
+// sources
+// {
+//     volumeSource
+//     {
+//         type            uniformFixedValue;
+//         uniformValue    (0 0 0);
+//     }
+// }
 
 // ************************************************************************* //

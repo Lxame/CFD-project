@@ -14,45 +14,28 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// fluxScheme      Kurganov;
-
 ddtSchemes
 {
-    default         Euler;
-    // default         steadyState;
+    default         steadyState;
 }
 
 gradSchemes
 {
     default         Gauss linear;
-    limited         cellLimited Gauss linear 1;
 }
 
 divSchemes
 {
-    default         none;
-
-    div(phi,U)                      Gauss linearUpwind limited; //bounded Gauss upwind;
+    default                         none;
+    div(phi,U)                      bounded Gauss linearUpwind grad(U);
+    div(phi,k)                      bounded Gauss limitedLinear 1;
+    div(phi,epsilon)                bounded Gauss limitedLinear 1;
+    div(phi,omega)                  bounded Gauss limitedLinear 1;
+    div(phi,v2)                     bounded Gauss limitedLinear 1;
     div((nuEff*dev2(T(grad(U)))))   Gauss linear;
-
-
-    // rho
-    // div(phi,U)          Gauss upwind;
-    // div(phid,p)         Gauss limitedLinear 1;
-    // div(phi,e)          Gauss limitedLinear 1;
-    // div(phi,K)          Gauss limitedLinear 1;
-    // div(phi,(p|rho))    Gauss limitedLinear 1;
-
-    // div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
+    div(nonlinearStress)            Gauss linear;
 }
 
-// rho
-// laplacianSchemes
-// {
-//     default         Gauss linear orthogonal;
-// }
-
-// pimpleFoam
 laplacianSchemes
 {
     default         Gauss linear corrected;
@@ -61,29 +44,16 @@ laplacianSchemes
 interpolationSchemes
 {
     default         linear;
-
-    // reconstruct(rho) vanAlbada;
-    // reconstruct(U)  vanAlbadaV;
-    // reconstruct(T)  vanAlbada;
-
-    // flux(rhoU)      linear;
 }
 
-// rho
-// snGradSchemes
-// {
-//     default         orthogonal;
-// }
-
-// pimpleFoam
 snGradSchemes
 {
     default         corrected;
 }
 
-// wallDist
-// {
-//     method meshWave;
-// }
+wallDist
+{
+    method          meshWave;
+}
 
 // ************************************************************************* //

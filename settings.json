@@ -3,7 +3,7 @@
         "salome_path": "/home/matvey/SALOME",
         "dir": "/home/matvey/repos/QtCFDProj"
     },
-    "params": {
+    "geom_params": {
         "D": "300.0",
         "M": "150.0",
         "d": "100.0",
