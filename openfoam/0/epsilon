@@ -16,14 +16,15 @@ FoamFile
 
 dimensions      [0 2 -3 0 0 0 0];
 
-internalField   uniform 7.07;
+epsilon 37.7336;
+internalField   uniform $epsilon;
 
 boundaryField
 {
     inlet
     {
         type            fixedValue;
-        value           uniform 7.07;
+        value           uniform $epsilon;
     }
 
     outlet
@@ -34,7 +35,7 @@ boundaryField
     wall
     {
         type            epsilonWallFunction;
-        value           uniform 7.07;
+        value           uniform $epsilon;
     }
 
     front
@@ -47,6 +48,5 @@ boundaryField
         type            wedge;
     }
 }
-
 
 // ************************************************************************* //

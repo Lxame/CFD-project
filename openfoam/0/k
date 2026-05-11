@@ -16,14 +16,15 @@ FoamFile
 
 dimensions      [0 2 -2 0 0 0 0];
 
-internalField   uniform 0.375;
+k 0.3750;
+internalField   uniform $k;
 
 boundaryField
 {
     inlet
     {
         type            fixedValue;
-        value           uniform 0.375;
+        value           uniform $k;
     }
 
     outlet
@@ -34,7 +35,7 @@ boundaryField
     wall
     {
         type            kqRWallFunction;
-        value           uniform 0.375;
+        value           uniform $k;
     }
 
     front

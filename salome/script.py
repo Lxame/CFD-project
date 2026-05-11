@@ -35,19 +35,20 @@ settings_path = '/home/matvey/repos/QtCFDProj/settings.json'
 try:
     with open(settings_path, 'r') as file:
         data = json.load(file)
-        params = data["geom_params"]
-        D_param = params["D"]
-        M_param = params["M"]
-        dd_param = params["d"]
-        L_param = params["L"]
-        ll_param = params["l"]
-        W_param = params["W"]
-        A_param = params["A"]
+        geom_params = data["geom_params"]
+        D_param = geom_params["D"]
+        M_param = geom_params["M"]
+        dd_param = geom_params["d"]
+        L_param = geom_params["L"]
+        ll_param = geom_params["l"]
+        W_param = geom_params["W"]
+        A_param = geom_params["A"]
+        segments = int(geom_params["segments"])
     pass
 except Exception as e:
   print(e)
 
-segments_num_main = 30
+segments_num_main = segments
 segments_num_sub = segments_num_main // 3
 segments_num_single = 1
 

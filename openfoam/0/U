@@ -15,6 +15,7 @@ FoamFile
 
 dimensions      [0 1 -1 0 0 0 0];
 
+Ux 10.0000;
 internalField   uniform (0 0 0);
 
 boundaryField
@@ -22,7 +23,7 @@ boundaryField
     inlet
     {
         type            fixedValue;
-        value           uniform (10 0 0);
+        value           uniform ($Ux 0 0);
     }
 
     outlet
@@ -45,14 +46,5 @@ boundaryField
         type            wedge;
     }
 }
-
-// sources
-// {
-//     volumeSource
-//     {
-//         type            uniformFixedValue;
-//         uniformValue    (0 0 0);
-//     }
-// }
 
 // ************************************************************************* //
