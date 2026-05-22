@@ -2,3 +2,8 @@
 
 build
 salome/*.unv
+
+#openfoam
+openfoam/*.*
+openfoam/[0-9]*/
+openfoam/constant/polyMesh

@@ -11,7 +11,7 @@ import json
 salome.salome_init()
 import salome_notebook
 notebook = salome_notebook.NoteBook()
-sys.path.insert(0, r'/home/matvey/repos/QtCFDProj/scripts')
+sys.path.insert(0, r'/home/matvey/repos/QtCFDProj/salome')
 
 ###
 ### SHAPER component
