@@ -5,9 +5,23 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QKeyEvent>
+#include <QGroupBox>
+
+enum RASModel
+{
+    kEpsilon,
+    realizableKE,
+    kOmega,
+    kOmega2006,
+    kOmegaSST,
+    v2f,
+    ShihQuadraticKE,
+    LienCubicKE
+};
 
 struct Params 
 {
+    // geom
     double BigDiametr    { 300.0 };
     double MidDiametr    { 150.0 };
     double LowDiametr    { 100.0 };
@@ -15,9 +29,15 @@ struct Params
     double PreLength     { 100.0 };
     double UpWidth       { 20.0  };
     double Angle         { 30.0  };
+
+    // physics
+    double U             { 0.1   };
+    double nu            { 1.006e-06 };
+    RASModel model       { RASModel::kEpsilon };
 };
 
-class MyLineEdit : public QLineEdit {
+class MyLineEdit : public QLineEdit
+{
 public:
     MyLineEdit(QString value, QWidget* parent = nullptr) : QLineEdit(value, parent) 
     {
@@ -79,6 +99,10 @@ public:
     MainWindow& operator=(MainWindow&&) = delete;
 
 private:
+    QGroupBox*  m_bGeomParams;
+    QGroupBox*  m_bPhysicsParams;
+    QGroupBox*  m_bRASModel;
+
     MyLineEdit* m_eBigDiametr;
     MyLineEdit* m_eMidDiametr;
     MyLineEdit* m_eLowDiametr;
@@ -86,6 +110,8 @@ private:
     MyLineEdit* m_ePreLength;
     MyLineEdit* m_eUpWidth;
     MyLineEdit* m_eAngle;
+    MyLineEdit* m_eU;
+    MyLineEdit* m_eNu;
     QList<MyLineEdit*> m_edits;
 
     QPushButton* m_startBtn;
@@ -96,6 +122,7 @@ private:
 
     void setupConnects();
     void writeParams();
+    RASModel getRASModelParam();
     bool isParamsValid();
     void showErrorMessage(QString msg);
 };

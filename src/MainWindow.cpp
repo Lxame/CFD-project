@@ -6,6 +6,7 @@
 #include <QFormLayout>
 #include <QValidator>
 #include <QMessageBox>
+#include <QRadioButton>
 
 MainWindow::MainWindow() : QWidget()
 {
@@ -16,6 +17,8 @@ MainWindow::MainWindow() : QWidget()
     m_ePreLength  = new MyLineEdit(QString::number(m_params.PreLength));
     m_eUpWidth    = new MyLineEdit(QString::number(m_params.UpWidth));
     m_eAngle      = new MyLineEdit(QString::number(m_params.Angle));
+    m_eU          = new MyLineEdit(QString::number(m_params.U));
+    m_eNu         = new MyLineEdit(QString::number(m_params.nu));
 
     int width = 100;
     int height = 30;
@@ -27,7 +30,9 @@ MainWindow::MainWindow() : QWidget()
         m_eLength,
         m_ePreLength,
         m_eUpWidth,
-        m_eAngle
+        m_eAngle,
+        m_eU,
+        m_eNu
     };
     for (QLineEdit* e : m_edits) 
     {
@@ -36,25 +41,64 @@ MainWindow::MainWindow() : QWidget()
         e->setValidator(dv);
     }
 
-    QFormLayout* formLayout = new QFormLayout();
-    formLayout->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    formLayout->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
-    formLayout->addRow("D:", m_eBigDiametr);
-    formLayout->addRow("M:", m_eMidDiametr);
-    formLayout->addRow("d:", m_eLowDiametr);
-    formLayout->addRow("L:", m_eLength);
-    formLayout->addRow("l:", m_ePreLength);
-    formLayout->addRow("W:", m_eUpWidth);
-    formLayout->addRow("A:", m_eAngle);
+    QRegularExpression rx("^[-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?$");
+    QRegularExpressionValidator *validator = new QRegularExpressionValidator(rx);
+    m_eNu->setValidator(validator);
+    m_eNu->setFixedWidth(width);
 
-    m_startBtn    = new QPushButton(tr("Рассчет"));
-    m_settingsBtn = new QPushButton(tr("Настройки"));
+    QFormLayout* geomEdits = new QFormLayout();
+    geomEdits->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    geomEdits->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
+    geomEdits->addRow("D:", m_eBigDiametr);
+    geomEdits->addRow("M:", m_eMidDiametr);
+    geomEdits->addRow("d:", m_eLowDiametr);
+    geomEdits->addRow("L:", m_eLength);
+    geomEdits->addRow("l:", m_ePreLength);
+    geomEdits->addRow("W:", m_eUpWidth);
+    geomEdits->addRow("A:", m_eAngle);
+
+    m_bGeomParams = new QGroupBox(tr("Geom params [mm]"));
+    m_bGeomParams->setLayout(geomEdits);
+    m_bGeomParams->adjustSize();
+
+    QFormLayout* physicsEdits = new QFormLayout();
+    physicsEdits->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    physicsEdits->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
+    physicsEdits->addRow("U [m/s]:", m_eU);
+    physicsEdits->addRow("nu [m^2/s]:", m_eNu);
+
+    QVBoxLayout *RASModelRadioBtns = new QVBoxLayout();
+    QRadioButton* kEpsilon = new QRadioButton("kEpsilon");
+    kEpsilon->setChecked(true);
+    RASModelRadioBtns->addWidget(kEpsilon);
+    RASModelRadioBtns->addWidget(new QRadioButton("realizableKE"));
+    RASModelRadioBtns->addWidget(new QRadioButton("kOmega"));
+    RASModelRadioBtns->addWidget(new QRadioButton("kOmega2006"));
+    RASModelRadioBtns->addWidget(new QRadioButton("kOmegaSST"));
+    RASModelRadioBtns->addWidget(new QRadioButton("v2f"));
+    RASModelRadioBtns->addWidget(new QRadioButton("ShihQuadraticKE"));
+    RASModelRadioBtns->addWidget(new QRadioButton("LienCubicKE"));
+    m_bRASModel = new QGroupBox(tr("RAS model"));
+    m_bRASModel->setLayout(RASModelRadioBtns);
+
+    QVBoxLayout* physicsLayout = new QVBoxLayout();
+    physicsLayout->addLayout(physicsEdits);
+    physicsLayout->addWidget(m_bRASModel);
+
+    m_bPhysicsParams = new QGroupBox(tr("Physics params"));
+    m_bPhysicsParams->setLayout(physicsLayout);
+    m_bPhysicsParams->adjustSize();
+
+    m_startBtn    = new QPushButton(tr("Solve"));
+    m_settingsBtn = new QPushButton(tr("Settings"));
     m_startBtn->setFixedSize(width, height);
     m_settingsBtn->setFixedSize(width, height);
     m_settings = new Settings();
 
     QVBoxLayout* buttons = new QVBoxLayout();
-    buttons->addLayout(formLayout);
+    buttons->addWidget(m_bGeomParams);
+    buttons->addWidget(m_bPhysicsParams);
+    buttons->addStretch();
     buttons->addWidget(m_settingsBtn);
     buttons->addWidget(m_startBtn);
 
@@ -99,13 +143,13 @@ void MainWindow::setupConnects()
             double value = e->text().toDouble(&isOk);
             if (!isOk)
             {
-                showErrorMessage(tr("Ошибка ввода"));
+                showErrorMessage(tr("Input error"));
                 e->setText(QString::number(e->old_value));
                 return;
             }
             else if (value <= 0.0 || value > 10000.0)
             {
-                showErrorMessage(tr("Значение вне допустимого диапазона"));
+                showErrorMessage(tr("The value is outside the acceptable range"));
                 e->setText(QString::number(e->old_value));
                 return;
             }
@@ -122,17 +166,14 @@ void MainWindow::setupConnects()
         dlg.setModal(true);
         dlg.setWindowFlags(Qt::Window | Qt::WindowCloseButtonHint | Qt::MSWindowsFixedSizeDialogHint);
         dlg.setFocus();
-        dlg.setWindowTitle(QObject::tr("Настройки"));
+        dlg.setWindowTitle(tr("Settings"));
         dlg.exec();
     });
 
     connect(m_startBtn, &QPushButton::clicked, this, [this]()
     {
         writeParams();
-        if (!isParamsValid())
-        {
-            return;
-        }
+        if (!isParamsValid()) return;
     });
 }
 
@@ -145,6 +186,35 @@ void MainWindow::writeParams()
     m_params.PreLength  = m_ePreLength ->text().toDouble();
     m_params.UpWidth    = m_eUpWidth   ->text().toDouble();
     m_params.Angle      = m_eAngle     ->text().toDouble();
+    m_params.U          = m_eU         ->text().toDouble();
+    m_params.nu         = m_eNu        ->text().toDouble();
+
+    m_params.model      = getRASModelParam();
+}
+
+RASModel MainWindow::getRASModelParam()
+{
+    QList<QRadioButton*> buttons = m_bRASModel->findChildren<QRadioButton*>();
+    QString btn_text = "kEpsilon";
+    for (QRadioButton* btn : buttons)
+    {
+        if (btn->isChecked())
+        {
+            btn_text = btn->text();
+            break;
+        }
+    }
+
+    if (btn_text == "kEpsilon")         return RASModel::kEpsilon;
+    if (btn_text == "realizableKE")     return RASModel::realizableKE;
+    if (btn_text == "kOmega")           return RASModel::kOmega;
+    if (btn_text == "kOmega2006")       return RASModel::kOmega2006;
+    if (btn_text == "kOmegaSST")        return RASModel::kOmegaSST;
+    if (btn_text == "v2f")              return RASModel::v2f;
+    if (btn_text == "ShihQuadraticKE")  return RASModel::ShihQuadraticKE;
+    if (btn_text == "LienCubicKE")      return RASModel::LienCubicKE;
+
+    return RASModel::kEpsilon;
 }
 
 bool MainWindow::isParamsValid()
@@ -154,21 +224,28 @@ bool MainWindow::isParamsValid()
         m_params.BigDiametr < m_params.LowDiametr ||
         m_params.MidDiametr < m_params.LowDiametr)
     {
-        showErrorMessage(tr("Не верное значение диаметра"));
+        showErrorMessage(tr("Incorrect diameter(s) value"));
         return false;
     }
 
     // angle
     if (m_params.Angle < 1.0 || m_params.Angle > 89.0)
     {
-        showErrorMessage(tr("Не верное значение угла"));
+        showErrorMessage(tr("Incorrect A value"));
         return false;
     }
 
     // length
     if (m_params.Length < m_params.PreLength)
     {
-        showErrorMessage(tr("Не верное значение длиный"));
+        showErrorMessage(tr("Incorrect L value"));
+        return false;
+    }
+
+    // U
+    if (m_params.U <= 0)
+    {
+        showErrorMessage(tr("Incorrect U value"));
         return false;
     }
 
