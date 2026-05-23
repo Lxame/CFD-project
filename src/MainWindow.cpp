@@ -26,8 +26,6 @@ MainWindow::MainWindow() : QWidget(), m_proj_dir(PROJECT_SOURCE_DIR)
     m_eU          = new MyLineEdit(QString::number(m_params.U));
     m_eNu         = new MyLineEdit(QString::number(m_params.nu));
 
-    int width = 100;
-    int height = 30;
     QDoubleValidator* dv = new QDoubleValidator(0.1, 10000.0, 3);
     m_edits = {
         m_eBigDiametr, 
@@ -43,14 +41,14 @@ MainWindow::MainWindow() : QWidget(), m_proj_dir(PROJECT_SOURCE_DIR)
     for (QLineEdit* e : m_edits) 
     {
         //e->setFixedSize(width, height);
-        e->setFixedWidth(width);
+        e->setFixedWidth(g_button_width);
         e->setValidator(dv);
     }
 
     QRegularExpression rx("^[-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?$");
     QRegularExpressionValidator *validator = new QRegularExpressionValidator(rx);
     m_eNu->setValidator(validator);
-    m_eNu->setFixedWidth(width);
+    m_eNu->setFixedWidth(g_button_width);
 
     QFormLayout* geomEdits = new QFormLayout();
     geomEdits->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -97,8 +95,8 @@ MainWindow::MainWindow() : QWidget(), m_proj_dir(PROJECT_SOURCE_DIR)
 
     m_startBtn    = new QPushButton(tr("Solve"));
     m_settingsBtn = new QPushButton(tr("Settings"));
-    m_startBtn->setFixedSize(width, height);
-    m_settingsBtn->setFixedSize(width, height);
+    m_startBtn->setFixedSize(g_button_width, g_button_height);
+    m_settingsBtn->setFixedSize(g_button_width, g_button_height);
     m_settings = new Settings();
 
     QVBoxLayout* buttons = new QVBoxLayout();

@@ -19,6 +19,7 @@ qt_add_executable(${PROJECT_NAME}
     src/MainWindow.h
     src/Settings.cpp
     src/Settings.h
+    src/utils.h
 
     res/res.qrc
 )

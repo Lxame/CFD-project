@@ -1,16 +1,19 @@
 #pragma once
 
+#include "utils.h"
+
 #include <QDialog>
-#include <QLineEdit>
 #include <QPushButton>
 
 struct Settings
 {
     QString salomePath { "/home/matvey/SALOME/salome" };
+    int     segments   { 30 };
 };
 
 class SettingsDlg : public QDialog
 {
+    Q_OBJECT
 public:
     SettingsDlg(Settings* settings, QWidget* parent = nullptr);
     ~SettingsDlg();
@@ -21,9 +24,13 @@ public:
     SettingsDlg& operator=(SettingsDlg&) = delete;
 
 private:
-    QLineEdit* m_eSalomePath;
+    MyLineEdit*  m_eSalomePath;
+    MyLineEdit*  m_eSegmentsCount;
     QPushButton* m_ok;
     QPushButton* m_cancel;
 
     Settings* m_settings;
+
+public slots:
+    void openSalomePathDlg();
 };
