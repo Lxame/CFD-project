@@ -5,7 +5,6 @@
         "nu": 1.006e-06
     },
     "general": {
-        "dir": "/home/matvey/repos/QtCFDProj",
         "salome_path": "/home/matvey/SALOME"
     },
     "geom_params": {
@@ -16,6 +15,6 @@
         "W": 20,
         "d": 100,
         "l": 100,
-        "segments": 30
+        "segments": 111
     }
 }

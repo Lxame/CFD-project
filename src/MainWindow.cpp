@@ -333,6 +333,7 @@ bool MainWindow::writeParamsToJSON()
             geom_params["l"] = m_params.PreLength;
             geom_params["W"] = m_params.UpWidth;
             geom_params["A"] = m_params.Angle;
+            geom_params["segments"] = m_settings->segments;
             rootObj["geom_params"] = geom_params;
         }
 
@@ -364,7 +365,7 @@ bool MainWindow::writeParamsToJSON()
     return true;
 }
 
-void MainWindow::showErrorMessage(QString msg)
+void MainWindow::showErrorMessage(const QString& msg)
 {
     QMessageBox msgBox(this);
     msgBox.setWindowModality(Qt::WindowModal);

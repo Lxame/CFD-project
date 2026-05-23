@@ -7,7 +7,7 @@
 
 struct Settings
 {
-    QString salomePath { "/home/matvey/SALOME/salome" };
+    QString salomePath { "/home/matvey/SALOME" };
     int     segments   { 30 };
 };
 
@@ -30,6 +30,9 @@ private:
     QPushButton* m_cancel;
 
     Settings* m_settings;
+
+    void setupConnects();
+    void showErrorMessage(const QString& msg);
 
 public slots:
     void openSalomePathDlg();

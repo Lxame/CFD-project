@@ -74,7 +74,7 @@ private:
     void writeParams();
     bool writeParamsToJSON();
     bool isParamsValid();
-    void showErrorMessage(QString msg);
+    void showErrorMessage(const QString& msg);
 
     bool createMesh();
     bool solveOpenFOAM();

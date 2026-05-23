@@ -3,6 +3,8 @@
 #include <QFormLayout>
 #include <QFileDialog>
 #include <QLabel>
+#include <QIntValidator>
+#include <QMessageBox>
 
 SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
 : QDialog(parent)
@@ -11,11 +13,13 @@ SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
     m_eSalomePath    = new MyLineEdit(m_settings->salomePath);
     m_eSegmentsCount = new MyLineEdit(QString::number(m_settings->segments));
 
-    QFormLayout* formLayout = new QFormLayout();
-    formLayout->addRow(tr("Path to SALOME"), m_eSalomePath);
-    formLayout->addRow(tr("Segments"), m_eSegmentsCount);
+    QIntValidator* iv = new QIntValidator(1, 100);
+    m_eSegmentsCount->setValidator(iv);
+
     QPushButton* salome_path_dlg =  new QPushButton("...");
     salome_path_dlg->setFixedWidth(30);
+    salome_path_dlg->setFocusPolicy(Qt::NoFocus);
+    salome_path_dlg->clearFocus();
     connect(salome_path_dlg, &QPushButton::clicked, this, &SettingsDlg::openSalomePathDlg);
 
     QGridLayout* params_layout = new QGridLayout();
@@ -26,11 +30,11 @@ SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
     params_layout->addWidget(m_eSegmentsCount, 1, 1);
 
     m_ok = new QPushButton(tr("Применить"));
+    m_ok->setFocus();
     m_ok->setFixedSize(g_button_size);
-    connect(m_ok, &QPushButton::clicked, this, &QDialog::accept);
     m_cancel = new QPushButton(tr("Отмена"));
     m_cancel->setFixedSize(g_button_size);
-    connect(m_cancel, &QPushButton::clicked, this, &QDialog::reject);
+    
     QHBoxLayout* buttons = new QHBoxLayout();
     buttons->addStretch();
     buttons->addWidget(m_ok);
@@ -40,6 +44,7 @@ SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
     layout->addLayout(params_layout);
     layout->addLayout(buttons);
 
+    setupConnects();
     adjustSize();
     setFixedSize(std::floor(size().width() * 1.5), size().height());
 }
@@ -47,6 +52,55 @@ SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
 SettingsDlg::~SettingsDlg()
 {
 
+}
+
+void SettingsDlg::setupConnects()
+{
+    // TODO: editingFinished работает только при нажатии 'Enter'
+    connect(m_eSegmentsCount, &MyLineEdit::editingFinished, this, [=]()
+    {
+        if (!m_eSegmentsCount)
+        {
+            return;
+        }
+        bool isPressOk = m_eSegmentsCount->isCallOk;
+        if (!m_eSegmentsCount->isModified())
+        {
+            return;
+        }
+        m_eSegmentsCount->isCallOk = false;
+        m_eSegmentsCount->setModified(false);
+        bool isOk = false;
+        int value = m_eSegmentsCount->text().toInt(&isOk);
+        if (!isOk)
+        {
+            showErrorMessage(tr("Input error"));
+            m_eSegmentsCount->setText(QString::number(m_eSegmentsCount->i_old_value));
+            return;
+        }
+        else if (value <= 0 || value > 100)
+        {
+            showErrorMessage(tr("The value is outside the acceptable range"));
+            m_eSegmentsCount->setText(QString::number(m_eSegmentsCount->i_old_value));
+            return;
+        }
+        else
+        {
+            m_eSegmentsCount->i_old_value = value;
+        }
+    });
+
+    connect(m_ok, &QPushButton::clicked, this, [=]()
+    {
+        m_settings->salomePath = m_eSalomePath->text();
+        bool isOk = false;
+        int value = m_eSegmentsCount->text().toInt(&isOk);
+        if (isOk && !(value <= 0 || value >= 100))
+            m_settings->segments = m_eSegmentsCount->text().toInt();
+        accept();
+    });
+
+    connect(m_cancel, &QPushButton::clicked, this, &QDialog::reject);
 }
 
 void SettingsDlg::openSalomePathDlg()
@@ -58,4 +112,14 @@ void SettingsDlg::openSalomePathDlg()
     {
         m_eSalomePath->setText(folderPath);
     }
+}
+
+void SettingsDlg::showErrorMessage(const QString& msg)
+{
+    QMessageBox msgBox(this);
+    msgBox.setWindowModality(Qt::WindowModal);
+    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setWindowTitle(tr("Error"));
+    msgBox.setText(msg);
+    msgBox.exec();
 }

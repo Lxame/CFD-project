@@ -20,6 +20,7 @@ public:
     bool isCallOk = false;
     bool isPressEsc = false;
     double old_value = 0.0;
+    double i_old_value = 0;
 
     void keyPressEvent(QKeyEvent* event) override
     {
