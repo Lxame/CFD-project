@@ -122,7 +122,11 @@ private:
 
     void setupConnects();
     void writeParams();
-    RASModel getRASModelParam();
+    bool writeParamsToJSON();
     bool isParamsValid();
     void showErrorMessage(QString msg);
+
+    RASModel getRASModelParam();
+    RASModel RASModelStringToEnum(const QString& model);
+    QString  RASModelEnumToString(RASModel model);
 };

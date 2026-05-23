@@ -7,6 +7,10 @@
 #include <QValidator>
 #include <QMessageBox>
 #include <QRadioButton>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 
 MainWindow::MainWindow() : QWidget()
 {
@@ -173,7 +177,14 @@ void MainWindow::setupConnects()
     connect(m_startBtn, &QPushButton::clicked, this, [this]()
     {
         writeParams();
-        if (!isParamsValid()) return;
+        if (!isParamsValid())
+        {
+            return;
+        }
+        if (!writeParamsToJSON())
+        {
+            showErrorMessage("Failed write data to JSON");
+        };
     });
 }
 
@@ -195,7 +206,7 @@ void MainWindow::writeParams()
 RASModel MainWindow::getRASModelParam()
 {
     QList<QRadioButton*> buttons = m_bRASModel->findChildren<QRadioButton*>();
-    QString btn_text = "kEpsilon";
+    QString btn_text("kEpsilon");
     for (QRadioButton* btn : buttons)
     {
         if (btn->isChecked())
@@ -205,16 +216,37 @@ RASModel MainWindow::getRASModelParam()
         }
     }
 
-    if (btn_text == "kEpsilon")         return RASModel::kEpsilon;
-    if (btn_text == "realizableKE")     return RASModel::realizableKE;
-    if (btn_text == "kOmega")           return RASModel::kOmega;
-    if (btn_text == "kOmega2006")       return RASModel::kOmega2006;
-    if (btn_text == "kOmegaSST")        return RASModel::kOmegaSST;
-    if (btn_text == "v2f")              return RASModel::v2f;
-    if (btn_text == "ShihQuadraticKE")  return RASModel::ShihQuadraticKE;
-    if (btn_text == "LienCubicKE")      return RASModel::LienCubicKE;
+    return RASModelStringToEnum(btn_text);
+}
+
+RASModel MainWindow::RASModelStringToEnum(const QString& model)
+{
+    if (model == "kEpsilon")         return RASModel::kEpsilon;
+    if (model == "realizableKE")     return RASModel::realizableKE;
+    if (model == "kOmega")           return RASModel::kOmega;
+    if (model == "kOmega2006")       return RASModel::kOmega2006;
+    if (model == "kOmegaSST")        return RASModel::kOmegaSST;
+    if (model == "v2f")              return RASModel::v2f;
+    if (model == "ShihQuadraticKE")  return RASModel::ShihQuadraticKE;
+    if (model == "LienCubicKE")      return RASModel::LienCubicKE;
 
     return RASModel::kEpsilon;
+}
+
+QString MainWindow::RASModelEnumToString(RASModel model)
+{
+    switch (model)
+    {
+    case RASModel::kEpsilon:            return "kEpsilon";
+    case RASModel::realizableKE:        return "realizableKE";
+    case RASModel::kOmega:              return "kOmega";
+    case RASModel::kOmega2006:          return "kOmega2006";
+    case RASModel::kOmegaSST:           return "kOmegaSST";
+    case RASModel::v2f:                 return "v2f";
+    case RASModel::ShihQuadraticKE:     return "ShihQuadraticKE";
+    case RASModel::LienCubicKE:         return "LienCubicKE";
+    default:                            return "kEpsilon";
+    }
 }
 
 bool MainWindow::isParamsValid()
@@ -243,11 +275,78 @@ bool MainWindow::isParamsValid()
     }
 
     // U
-    if (m_params.U <= 0)
+    if (m_params.U <= 0.0 || m_params.U >= 10.0)
     {
-        showErrorMessage(tr("Incorrect U value"));
+        showErrorMessage(tr("Incorrect U value (must be from 0 to 10)"));
         return false;
     }
+
+    return true;
+}
+
+bool MainWindow::writeParamsToJSON()
+{
+    QFile file("../settings.json");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "Failed to open settings.json for reading";
+        return false;
+    }
+
+    QByteArray jsonData = file.readAll();
+    file.close();
+
+    QJsonParseError parseError;
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData, &parseError);
+
+    if (parseError.error != QJsonParseError::NoError)
+    {
+        qDebug() << "Failed to parse JSON:" << parseError.errorString();
+        qDebug() << "Error offset:" << parseError.offset;
+        return false;
+    }
+
+    if (jsonDoc.isObject()) 
+    {
+        QJsonObject rootObj = jsonDoc.object();
+
+        if (rootObj.contains("geom_params") && rootObj["geom_params"].isObject())
+        {
+            QJsonObject geom_params = rootObj["geom_params"].toObject();
+            geom_params["D"] = m_params.BigDiametr;
+            geom_params["M"] = m_params.MidDiametr;
+            geom_params["d"] = m_params.LowDiametr;
+            geom_params["L"] = m_params.Length;
+            geom_params["l"] = m_params.PreLength;
+            geom_params["W"] = m_params.UpWidth;
+            geom_params["A"] = m_params.Angle;
+            rootObj["geom_params"] = geom_params;
+        }
+
+        if (rootObj.contains("fluid_params") && rootObj["fluid_params"].isObject())
+        {
+            QJsonObject fluid_params = rootObj["fluid_params"].toObject();
+            fluid_params["U"] = m_params.U;
+            fluid_params["nu"] = m_params.nu;
+            fluid_params["RASModel"] = RASModelEnumToString(m_params.model);
+            rootObj["fluid_params"] = fluid_params;
+        }
+
+        jsonDoc.setObject(rootObj);
+    }
+    else
+    {
+        return false;
+    }
+
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
+    {
+        qDebug() << "Failed open settings.json for writing";
+        return false;
+    }
+
+    file.write(jsonDoc.toJson(QJsonDocument::Indented));
+    file.close();
 
     return true;
 }
@@ -256,8 +355,8 @@ void MainWindow::showErrorMessage(QString msg)
 {
     QMessageBox msgBox(this);
     msgBox.setWindowModality(Qt::WindowModal);
-    msgBox.setIcon(QMessageBox::Information);
-    msgBox.setWindowTitle(tr("Ошибка"));
+    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setWindowTitle(tr("Error"));
     msgBox.setText(msg);
     msgBox.exec();
 }
