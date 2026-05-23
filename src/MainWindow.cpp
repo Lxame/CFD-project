@@ -12,7 +12,9 @@
 #include <QJsonObject>
 #include <QJsonValue>
 
-MainWindow::MainWindow() : QWidget()
+#include <cstdlib>
+
+MainWindow::MainWindow() : QWidget(), m_proj_dir(PROJECT_SOURCE_DIR)
 {
     m_eBigDiametr = new MyLineEdit(QString::number(m_params.BigDiametr));
     m_eMidDiametr = new MyLineEdit(QString::number(m_params.MidDiametr));
@@ -184,7 +186,18 @@ void MainWindow::setupConnects()
         if (!writeParamsToJSON())
         {
             showErrorMessage("Failed write data to JSON");
+            return;
         };
+        if (!createMesh())
+        {
+            showErrorMessage("Failed to create mesh");
+            return;
+        }
+        if (!solveOpenFOAM())
+        {
+            showErrorMessage("Failed to solve OpenFOAM");
+            return;
+        }
     });
 }
 
@@ -286,7 +299,9 @@ bool MainWindow::isParamsValid()
 
 bool MainWindow::writeParamsToJSON()
 {
-    QFile file("../settings.json");
+    std::string setting_path = m_proj_dir + "/settings.json";
+    QFile file(QString::fromStdString(setting_path));
+
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open settings.json for reading";
@@ -359,4 +374,62 @@ void MainWindow::showErrorMessage(QString msg)
     msgBox.setWindowTitle(tr("Error"));
     msgBox.setText(msg);
     msgBox.exec();
+}
+
+bool MainWindow::createMesh()
+{
+    std::string script = "bash " + m_proj_dir + "/salome/run_script.sh";
+    int result = system(script.c_str());
+    if (result == 0)
+    {
+        qDebug() << "Mesh script successed!";
+        return true;
+    }
+    else
+    {
+        qDebug() << "Mesh script failed! Code:" << result;
+        return false;
+    }
+}
+
+bool MainWindow::solveOpenFOAM()
+{
+    std::string path = m_proj_dir + "/openfoam";
+    std::string setup_params = "python3 " + path + "/setup_params.py";
+    std::string clean_script = path + "/clean.sh";
+    std::string solve_script = path + "/solve.sh";
+
+    int result = system(clean_script.c_str());
+    if (result == 0)
+    {
+        qDebug() << "Clean up successed!";
+    }
+    else
+    {
+        qDebug() << "Clean up failed! Code:" << result;
+        return false;
+    }
+
+    result = system(setup_params.c_str());
+    if (result == 0)
+    {
+        qDebug() << "Params setup successed!";
+    }
+    else
+    {
+        qDebug() << "Params setup failed! Code:" << result;
+        return false;
+    }
+
+    result = system(solve_script.c_str());
+    if (result == 0)
+    {
+        qDebug() << "Solving successed!";
+        return true;
+    }
+    else
+    {
+        qDebug() << "Solving failed! Code:" << result;
+        return false;
+    }
 }

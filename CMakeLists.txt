@@ -13,7 +13,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 qt_standard_project_setup()
 
-qt_add_executable(QtApp
+qt_add_executable(${PROJECT_NAME}
     src/main.cpp
     src/MainWindow.cpp
     src/MainWindow.h
@@ -23,4 +23,9 @@ qt_add_executable(QtApp
     res/res.qrc
 )
 
-target_link_libraries(QtApp PRIVATE Qt6::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PROJECT_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    PROJECT_BINARY_DIR="${CMAKE_BINARY_DIR}"
+)

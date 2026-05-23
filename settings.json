@@ -1,21 +1,21 @@
 {
+    "fluid_params": {
+        "RASModel": "kEpsilon",
+        "U": 0.1,
+        "nu": 1.006e-06
+    },
     "general": {
-        "salome_path": "/home/matvey/SALOME",
-        "dir": "/home/matvey/repos/QtCFDProj"
+        "dir": "/home/matvey/repos/QtCFDProj",
+        "salome_path": "/home/matvey/SALOME"
     },
     "geom_params": {
-        "D": 300.0,
-        "M": 150.0,
-        "d": 100.0,
-        "L": 350.0,
-        "l": 100.0,
-        "W": 20.0,
-        "A": 30.0,
+        "A": 30,
+        "D": 300,
+        "L": 350,
+        "M": 150,
+        "W": 20,
+        "d": 100,
+        "l": 100,
         "segments": 30
-    },
-    "fluid_params": {
-        "nu": 1.006e-06,
-        "U": 0.1,
-        "RASModel": "kEpsilon"
     }
 }

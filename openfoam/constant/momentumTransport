@@ -18,8 +18,17 @@ simulationType RAS;
 
 RAS
 {
-    // Tested with kEpsilon, realizableKE, kOmega, kOmega2006, kOmegaSST, v2f,
-    // ShihQuadraticKE, LienCubicKE.
+    // Tested with:
+    // kEpsilon +
+    // realizableKE -
+    // kOmega -
+    // kOmega2006 -
+    // kOmegaSST +
+    // v2f -
+    // ShihQuadraticKE -
+    // LienCubicKE -
+
+    // TODO: добавить возможность замены через скрипт
     model           kEpsilon;
 
     turbulence      on;

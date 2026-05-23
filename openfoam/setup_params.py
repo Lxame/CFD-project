@@ -1,8 +1,11 @@
+import os
+import sys
 import json
 import re
 
 # get params
-settings_path = '/home/matvey/repos/QtCFDProj/settings.json'
+script_dir = os.path.dirname(os.path.abspath(__file__))
+settings_path = script_dir.rsplit('/', 1)[0] + '/settings.json'
 try:
     with open(settings_path, 'r') as file:
         data = json.load(file)
@@ -16,6 +19,7 @@ try:
     pass
 except Exception as e:
   print(e)
+  sys.exit(1)
 
 # constants
 Cu = 0.09
@@ -29,12 +33,13 @@ omega = pow(Cu, -0.25) * pow(k, 0.5) / lm
 v2 = 2 / 3 * k
 
 def replace_params(file_path, value, str):
-    with open (file_path, 'r') as f:
+    with open (script_dir + "/" + file_path, 'r') as f:
         old_data = f.read()
 
-    new_data = re.sub(rf'{str} [\d.]+;', f'{str} {value:.4f};', old_data)
+    formated_value = f'{value:.10f}'.rstrip('0').rstrip('.')
+    new_data = re.sub(rf'{str} [\d.]+;', f'{str} {formated_value};', old_data)
 
-    with open (file_path, 'w') as f:
+    with open (script_dir + "/" + file_path, 'w') as f:
         f.write(new_data)
 
     print(file_path, value)

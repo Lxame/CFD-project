@@ -119,12 +119,16 @@ private:
 
     Params m_params;
     Settings* m_settings;
+    std::string m_proj_dir;
 
     void setupConnects();
     void writeParams();
     bool writeParamsToJSON();
     bool isParamsValid();
     void showErrorMessage(QString msg);
+
+    bool createMesh();
+    bool solveOpenFOAM();
 
     RASModel getRASModelParam();
     RASModel RASModelStringToEnum(const QString& model);

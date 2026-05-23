@@ -7,11 +7,11 @@
 import sys
 import salome
 import json
+import os
 
 salome.salome_init()
 import salome_notebook
 notebook = salome_notebook.NoteBook()
-sys.path.insert(0, r'/home/matvey/repos/QtCFDProj/salome')
 
 ###
 ### SHAPER component
@@ -31,7 +31,8 @@ Part_1_doc = Part_1.document()
 model.do()
 
 ### Get params
-settings_path = '/home/matvey/repos/QtCFDProj/settings.json'
+script_dir = os.path.dirname(os.path.abspath(__file__))
+settings_path = script_dir.rsplit('/', 1)[0] + '/settings.json'
 try:
     with open(settings_path, 'r') as file:
         data = json.load(file)
@@ -47,6 +48,7 @@ try:
     pass
 except Exception as e:
   print(e)
+  sys.exit(1)
 
 segments_num_main = segments
 segments_num_sub = segments_num_main // 3
