@@ -12,10 +12,10 @@ try:
 
         fluid_params = data["fluid_params"]
         U = float(fluid_params["U"])
+        nu = float(fluid_params["nu"])
 
         geom_params = data["geom_params"]
-        D = float(geom_params["D"])
-        segments = int(geom_params["segments"])
+        D = float(geom_params["D"]) / 1000
     pass
 except Exception as e:
   print(e)
@@ -23,13 +23,14 @@ except Exception as e:
 
 # constants
 Cu = 0.09
-I = 0.05
 
 # values
+Re = U * D / nu
+I = 0.16 * pow(Re, -0.125)
 k = 1.5 * pow(U * I, 2)
-lm = 0.1 * (D / segments) / 1000
-epsilon = pow(Cu, 0.75) * pow(k, 1.5) / lm
-omega = pow(Cu, -0.25) * pow(k, 0.5) / lm
+l = 0.07 * D
+epsilon = pow(Cu, 0.75) * pow(k, 1.5) / l
+omega = pow(k, 0.5) / (pow(Cu, 0.25) * l)
 v2 = 2 / 3 * k
 
 def replace_params(file_path, value, str):
