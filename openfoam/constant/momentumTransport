@@ -28,7 +28,6 @@ RAS
     // ShihQuadraticKE -
     // LienCubicKE -
 
-    // TODO: добавить возможность замены через скрипт
     model           kEpsilon;
 
     turbulence      on;

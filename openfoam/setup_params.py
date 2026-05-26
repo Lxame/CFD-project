@@ -13,6 +13,7 @@ try:
         fluid_params = data["fluid_params"]
         U = float(fluid_params["U"])
         nu = float(fluid_params["nu"])
+        RASModel = fluid_params["RASModel"]
 
         geom_params = data["geom_params"]
         D = float(geom_params["D"]) / 1000
@@ -45,8 +46,20 @@ def replace_params(file_path, value, str):
 
     print(file_path, value)
 
+# replace params
 replace_params('0/epsilon', epsilon, 'epsilon')
 replace_params('0/k',       k,       'k')
 replace_params('0/omega',   omega,   'omega')
 replace_params('0/U',       U,       'Ux')
 replace_params('0/v2',      v2,      'v2')
+
+# replace RAS model
+with open (script_dir + "/constant/momentumTransport", 'r') as f:
+    old_data = f.read()
+
+pattern = r'(model\s+)\S+\s*;'
+replacement = rf'\g<1>{RASModel};'
+new_data = re.sub(pattern, replacement, old_data)
+
+with open (script_dir + "/constant/momentumTransport", 'w') as f:
+    f.write(new_data)
