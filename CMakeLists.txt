@@ -20,6 +20,8 @@ qt_add_executable(${PROJECT_NAME}
     src/Settings.cpp
     src/Settings.h
     src/utils.h
+    src/StatusDlg.cpp
+    src/StatusDlg.h
 
     res/res.qrc
 )

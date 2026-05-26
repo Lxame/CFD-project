@@ -110,11 +110,12 @@ MainWindow::MainWindow() : QWidget(), m_proj_dir(PROJECT_SOURCE_DIR)
     QPixmap img(":/scheme.png");
     imageLabel->setPixmap(img);
 
-    QHBoxLayout* layout = new QHBoxLayout();
+    QHBoxLayout* layout = new QHBoxLayout(this);
     layout->addLayout(buttons);
     layout->addWidget(imageLabel);
 
-    setLayout(layout);
+    m_statusDlg = new StatusDlg(this);
+
     adjustSize();
     setMinimumSize(size());
 
@@ -195,6 +196,22 @@ void MainWindow::setupConnects()
         {
             showErrorMessage("Failed to solve OpenFOAM");
             return;
+        }
+    });
+
+    connect(m_statusDlg, &StatusDlg::openFoam, this, [=]()
+    {
+        std::string script = "cd " + m_proj_dir + "/openfoam; paraFoam";
+        int result = system(script.c_str());
+        if (result == 0)
+        {
+            qDebug() << "paraFoam good";
+            return true;
+        }
+        else
+        {
+            qDebug() << "paraFoam bad! Code:" << result;
+            return false;
         }
     });
 }
@@ -420,15 +437,22 @@ bool MainWindow::solveOpenFOAM()
         return false;
     }
 
-    result = system(solve_script.c_str());
-    if (result == 0)
     {
-        qDebug() << "Solving successed!";
-        return true;
+        m_statusDlg->setModal(true);
+        m_statusDlg->run(QString(solve_script.c_str()));
+        m_statusDlg->exec();
     }
-    else
-    {
-        qDebug() << "Solving failed! Code:" << result;
-        return false;
-    }
+
+    // result = system(solve_script.c_str());
+    // if (result == 0)
+    // {
+    //     qDebug() << "Solving successed!";
+    // }
+    // else
+    // {
+    //     qDebug() << "Solving failed! Code:" << result;
+    //     return false;
+    // }
+
+    return true;
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Settings.h"
+#include "StatusDlg.h"
 #include "utils.h"
 
 #include <QPushButton>
@@ -65,6 +66,8 @@ private:
 
     QPushButton* m_startBtn;
     QPushButton* m_settingsBtn;
+
+    StatusDlg* m_statusDlg;
 
     Params m_params;
     Settings* m_settings;
