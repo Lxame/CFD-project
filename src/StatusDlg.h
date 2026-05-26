@@ -22,7 +22,6 @@ private:
     QTextEdit* m_outputTextEdit;
 
     void setupConnects();
-    void resetProcess();
 
 private slots:
     void onReadyReadStandardOutput();

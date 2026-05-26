@@ -46,32 +46,24 @@ void StatusDlg::setupConnects()
 {
     connect(m_bRunOpenFOAM, &QPushButton::clicked, this, [=]()
     {
-        resetProcess();
         accept();
         emit openFoam();
     });
     connect(m_bClose, &QPushButton::clicked, this, [=]()
     {
-        resetProcess();
+        if (m_process && m_process->state() != QProcess::NotRunning)
+        {
+            m_process->terminate();
+            m_process = nullptr;
+        }
         reject();
     });
-}
-
-void StatusDlg::resetProcess()
-{
-    // TODO: возможно не совсем корректно
-    if (m_process && m_process->state() != QProcess::NotRunning)
-    {
-        m_process->terminate();
-        m_process = nullptr;
-    }
 }
 
 void StatusDlg::run(const QString& path_to_script)
 {
     m_outputTextEdit->clear();
     m_bRunOpenFOAM->setDisabled(true);
-    resetProcess();
     m_process = new QProcess(this);
     connect(m_process, &QProcess::readyReadStandardOutput, this, &StatusDlg::onReadyReadStandardOutput);
     connect(m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &StatusDlg::onProcessFinished);
