@@ -1,6 +1,8 @@
 #!/bin/bash
 
-cd /home/matvey/repos/QtCFDProj/openfoam
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
+cd $SCRIPT_DIR
 
 ideasUnvToFoam ../salome/Mesh.unv
 transformPoints "scale = (0.001 0.001 0.001)"

@@ -1,6 +1,8 @@
 #!/bin/bash
 
-cd /home/matvey/repos/QtCFDProj/openfoam
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
+cd $SCRIPT_DIR
 
 rm -rf 0.*
 rm -rf 1*

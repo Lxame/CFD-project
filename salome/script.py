@@ -380,7 +380,7 @@ smesh.SetName(Number_of_Segments_1, 'Number of Segments_1')
 smesh.SetName(Prism_3D.GetAlgorithm(), 'Prism_3D')
 
 try:
-  Mesh_1.ExportUNV("/home/matvey/repos/QtCFDProj/salome/Mesh.unv")
+  Mesh_1.ExportUNV(script_dir + "/Mesh.unv")
   pass
 except Exception as e:
   print(e)
