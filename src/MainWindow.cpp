@@ -363,6 +363,13 @@ bool MainWindow::writeParamsToJSON()
             rootObj["fluid_params"] = fluid_params;
         }
 
+        if (rootObj.contains("general") && rootObj["general"].isObject())
+        {
+            QJsonObject general = rootObj["general"].toObject();
+            general["salome_path"] = m_settings->salomePath;
+            rootObj["general"] = general;
+        }
+
         jsonDoc.setObject(rootObj);
     }
     else

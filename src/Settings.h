@@ -30,9 +30,11 @@ private:
     QPushButton* m_cancel;
 
     Settings* m_settings;
+    std::string m_proj_dir;
 
     void setupConnects();
     void showErrorMessage(const QString& msg);
+    bool readParamsFromJSON();
 
 public slots:
     void openSalomePathDlg();

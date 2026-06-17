@@ -5,11 +5,17 @@
 #include <QLabel>
 #include <QIntValidator>
 #include <QMessageBox>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 
 SettingsDlg::SettingsDlg(Settings* settings, QWidget* parent)
 : QDialog(parent)
 , m_settings(settings)
+, m_proj_dir(PROJECT_SOURCE_DIR)
 {
+    readParamsFromJSON();
+
     m_eSalomePath    = new MyLineEdit(m_settings->salomePath);
     m_eSegmentsCount = new MyLineEdit(QString::number(m_settings->segments));
 
@@ -122,4 +128,52 @@ void SettingsDlg::showErrorMessage(const QString& msg)
     msgBox.setWindowTitle(tr("Error"));
     msgBox.setText(msg);
     msgBox.exec();
+}
+
+bool SettingsDlg::readParamsFromJSON()
+{
+    std::string setting_path = m_proj_dir + "/settings.json";
+    QFile file(QString::fromStdString(setting_path));
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "Failed to open settings.json for reading";
+        return false;
+    }
+
+    QByteArray jsonData = file.readAll();
+    file.close();
+
+    QJsonParseError parseError;
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData, &parseError);
+
+    if (parseError.error != QJsonParseError::NoError)
+    {
+        qDebug() << "Failed to parse JSON:" << parseError.errorString();
+        qDebug() << "Error offset:" << parseError.offset;
+        return false;
+    }
+
+        if (jsonDoc.isObject()) 
+    {
+        QJsonObject rootObj = jsonDoc.object();
+
+        if (rootObj.contains("general") && rootObj["general"].isObject())
+        {
+            QJsonObject general = rootObj["general"].toObject();
+            m_settings->salomePath = general["salome_path"].toString();
+        }
+
+        if (rootObj.contains("geom_params") && rootObj["geom_params"].isObject())
+        {
+            QJsonObject geom_params = rootObj["geom_params"].toObject();
+            m_settings->segments = geom_params["segments"].toInt();
+        }
+    }
+    else
+    {
+        return false;
+    }
+
+    return true;
 }
